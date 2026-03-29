@@ -7,10 +7,19 @@ license = "MIT"
 name = "supernote_pdf"
 readme = "README.md"
 repository = "https://github.com/RohanGautam/supernote_pdf"
-version = "0.1.1"
+version = "0.1.3-dev.0"
+
+[[bin]]
+name = "supernote_pdf"
+path = "src/main.rs"
+
+[[bin]]
+name = "supernote_sync"
+path = "src/main.rs"
 
 [dependencies]
 anyhow = "1.0.98"
+chrono = { version = "0.4.41", default-features = false, features = ["clock"] }
 clap = {version = "4.5.43", features = ["derive"]}
 flate2 = "1.1.2"
 image = "0.25.6"

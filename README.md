@@ -20,6 +20,9 @@ This tool is designed for one thing: converting Supernote `.note` files to PDF a
 - **🚀 Blazing Fast:** Asynchronously decodes pages and processes entire folders in parallel. See [Benchmarks](#-benchmarks) for details.
 - **📂 Directory Conversion:** Converts an entire folder of `.note` files, perfectly preserving the original directory structure.
 - **💻 Simple & Powerful CLI:** A straightforward command-line interface for single-file or batch conversions.
+- **📝 Text Extraction:** Optional OCR-text extraction mode for notes with Supernote recognition data (`RECOGNTEXT`), outputting `.txt`.
+- **📄+📝 PDF and Markdown Mode:** Optional mode to generate both `.pdf` and `.md` per note in one run.
+- **📝 Markdown-only Mode:** Optional mode to generate `.md` only (no PDF output).
 - **🔧 Optimized for Archival:** Creates PDFs with embedded images, keeping file sizes small and conversion times low for densely written notes.
 - **✅ Robust:** Includes safety checks to prevent accidental data loss (e.g., won't overwrite an existing output directory).
 
@@ -49,13 +52,15 @@ Several key design decisions were made to optimize for the primary goal of fast,
 
 ### From Crates.io (Recommended)
 
-Ensure you have the [Rust toolchain installed](https://www.rust-lang.org/tools/install). Then, you can install `supernote_pdf` CLI directly from Crates.io using `cargo`:
+Ensure you have the [Rust toolchain installed](https://www.rust-lang.org/tools/install). Then install from Crates.io:
 
 ```bash
 cargo install supernote_pdf
 ```
 
-and `supernote_pdf` will be available as a tool in your shell.
+This now installs **two compatible binary names**:
+- `supernote_sync` (new preferred name)
+- `supernote_pdf` (legacy name, still supported)
 
 ### From Source
 
@@ -77,6 +82,18 @@ The CLI is simple, requiring an input path and an output path.
 supernote_pdf -i <input-path> -o <output-path>
 ```
 
+To extract recognized text instead of generating a PDF, add `--extract-text` and use a `.txt` output.
+
+To generate both a PDF and a Markdown file per note, add `--pdf-and-markdown`. This mode writes PDFs as normal and writes Obsidian-friendly Markdown with Supernote metadata, PDF wikilink attachment, and recognized text (`RECOGNTEXT`) in a `## Text` section.
+
+To generate Markdown only (no PDF), add `--markdown-only` and set the output extension to `.md` (or an output directory for batch mode).
+
+For **smart default sync behavior**, use `--auto-output`: it always writes PDF, and writes Markdown only when recognized text exists in the `.note` content.
+
+If you want cleaner paragraph text in markdown, add `--normalize-text-whitespace` (requires `--pdf-and-markdown`, `--markdown-only`, or `--auto-output`). This converts single newlines to spaces while preserving paragraph breaks (double newlines).
+
+Smart markdown breaks are now enabled by default in markdown modes (`--pdf-and-markdown` and `--markdown-only`) for better readability in Obsidian. The `--smart-markdown-breaks` flag is kept for compatibility.
+
 ### Example 1: Convert a Single File
 
 To convert a single `.note` file to a `.pdf` file:
@@ -96,6 +113,50 @@ supernote_pdf -i path/to/your/Note_folder -o path/to/your/Note_PDFs
 The tool will scan for all `.note` files in the input directory, recreate the folder structure in the output directory, and convert every file.
 
 **Note:** For safety, the output directory must not already exist. This prevents you from accidentally overwriting previous backups.
+
+### Example 3: Extract Text from a Single File
+
+```bash
+supernote_pdf -i "My Notes/Meeting Agenda.note" -o "Archive/Meeting Agenda.txt" --extract-text
+```
+
+### Example 4: Extract Text from an Entire Directory
+
+```bash
+supernote_pdf -i path/to/your/Note_folder -o path/to/your/Note_Text --extract-text
+```
+
+This mirrors the source directory structure and writes one `.txt` file per `.note` file.
+
+### Example 5: Generate PDF + Markdown from a Single File
+
+```bash
+supernote_pdf -i "My Notes/Meeting Agenda.note" -o "Archive/Meeting Agenda.pdf" --pdf-and-markdown
+```
+
+This writes:
+- `Archive/Meeting Agenda.pdf`
+- `Archive/Meeting Agenda.md`
+
+### Example 6: Generate PDF + Markdown from an Entire Directory
+
+```bash
+supernote_pdf -i path/to/your/Note_folder -o path/to/your/Note_PDFs --pdf-and-markdown
+```
+
+This mirrors the source directory structure and writes `.pdf` and `.md` sibling files for each `.note`.
+
+### Example 7: Generate PDF + Markdown with paragraph-normalized text
+
+```bash
+supernote_pdf -i "My Notes/Meeting Agenda.note" -o "Archive/Meeting Agenda.pdf" --pdf-and-markdown --normalize-text-whitespace
+```
+
+### Example 8: Generate Markdown only (no PDF)
+
+```bash
+supernote_pdf -i "My Notes/Meeting Agenda.note" -o "Archive/Meeting Agenda.md" --markdown-only
+```
 
 ## 📊 Benchmarks
 
